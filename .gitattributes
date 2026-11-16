@@ -1,0 +1,8 @@
+# Hack/HDL test files must keep LF endings so byte-for-byte comparison works on Windows
+*.hack text eol=lf
+*.asm  text eol=lf
+*.hdl  text eol=lf
+*.tst  text eol=lf
+*.cmp  text eol=lf
+*.out  text eol=lf
+*.sym  text eol=lf
