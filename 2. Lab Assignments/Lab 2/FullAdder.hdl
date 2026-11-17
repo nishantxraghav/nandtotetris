@@ -1,0 +1,15 @@
+// FullAdder.hdl - Nand to Tetris I (ETCCNT301), Lab 2 (Project 2)
+// Nishant Raghav, Roll No. 2501730030
+// sum = LSB of a + b + c, carry = MSB of a + b + c
+
+CHIP FullAdder {
+    IN a, b, c;
+    OUT sum, carry;
+
+    PARTS:
+    // add a and b, then add c to that partial sum
+    HalfAdder(a=a, b=b, sum=ab, carry=carryAB);
+    HalfAdder(a=ab, b=c, sum=sum, carry=carryABC);
+    // at most one of the two half adders can produce a carry
+    Or(a=carryAB, b=carryABC, out=carry);
+}

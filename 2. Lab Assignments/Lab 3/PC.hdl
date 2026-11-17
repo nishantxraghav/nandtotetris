@@ -1,0 +1,16 @@
+// PC.hdl - Nand to Tetris I (ETCCNT301), Lab 3 (Project 3)
+// Nishant Raghav, Roll No. 2501730030
+// Program counter. Priority: reset > load > inc > keep
+
+CHIP PC {
+    IN in[16], inc, load, reset;
+    OUT out[16];
+
+    PARTS:
+    Inc16(in=current, out=plusOne);
+    // apply the rules from lowest to highest priority so the last Mux wins
+    Mux16(a=current, b=plusOne, sel=inc, out=afterInc);
+    Mux16(a=afterInc, b=in, sel=load, out=afterLoad);
+    Mux16(a=afterLoad, b=false, sel=reset, out=next);
+    Register(in=next, load=true, out=current, out=out);
+}

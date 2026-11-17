@@ -1,0 +1,26 @@
+// Memory.hdl - Nand to Tetris I (ETCCNT301) Capstone, Part A
+// Nishant Raghav, Roll No. 2501730030
+//
+// Hack data memory: 32K address space split by address bits 14 and 13.
+//   address[14..13] = 00, 01 -> RAM16K   (0     .. 16383)
+//                   = 10     -> Screen   (16384 .. 24575)
+//                   = 11     -> Keyboard (24576)
+
+CHIP Memory {
+    IN in[16], load, address[15];
+    OUT out[16];
+
+    PARTS:
+    // route the load bit to the selected device
+    DMux4Way(in=load, sel=address[13..14],
+             a=loadRamLow, b=loadRamHigh, c=loadScreen, d=loadKbd);
+    Or(a=loadRamLow, b=loadRamHigh, out=loadRam);
+
+    RAM16K(in=in, load=loadRam, address=address[0..13], out=ramOut);
+    Screen(in=in, load=loadScreen, address=address[0..12], out=screenOut);
+    Keyboard(out=kbdOut);    // read-only, loadKbd is intentionally unused
+
+    // pick the output of the selected device
+    Mux4Way16(a=ramOut, b=ramOut, c=screenOut, d=kbdOut,
+              sel=address[13..14], out=out);
+}

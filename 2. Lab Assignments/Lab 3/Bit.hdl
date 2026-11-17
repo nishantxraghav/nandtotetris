@@ -1,0 +1,13 @@
+// Bit.hdl - Nand to Tetris I (ETCCNT301), Lab 3 (Project 3)
+// Nishant Raghav, Roll No. 2501730030
+// 1-bit register: if load, out(t+1) = in(t), else out(t+1) = out(t)
+
+CHIP Bit {
+    IN in, load;
+    OUT out;
+
+    PARTS:
+    // feed the DFF either the new input or its own previous output
+    Mux(a=prev, b=in, sel=load, out=next);
+    DFF(in=next, out=prev, out=out);
+}

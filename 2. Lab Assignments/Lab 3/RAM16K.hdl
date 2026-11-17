@@ -1,0 +1,17 @@
+// RAM16K.hdl - Nand to Tetris I (ETCCNT301), Lab 3 (Project 3)
+// Nishant Raghav, Roll No. 2501730030
+// 16384 registers = 4 x RAM4K
+
+CHIP RAM16K {
+    IN in[16], load, address[14];
+    OUT out[16];
+
+    PARTS:
+    // address[12..13] picks one of 4 RAM4K units
+    DMux4Way(in=load, sel=address[12..13], a=l0, b=l1, c=l2, d=l3);
+    RAM4K(in=in, load=l0, address=address[0..11], out=r0);
+    RAM4K(in=in, load=l1, address=address[0..11], out=r1);
+    RAM4K(in=in, load=l2, address=address[0..11], out=r2);
+    RAM4K(in=in, load=l3, address=address[0..11], out=r3);
+    Mux4Way16(a=r0, b=r1, c=r2, d=r3, sel=address[12..13], out=out);
+}

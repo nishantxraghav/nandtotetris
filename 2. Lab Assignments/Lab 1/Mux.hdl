@@ -1,0 +1,14 @@
+// Mux.hdl - Nand to Tetris I (ETCCNT301), Lab 1 (Project 1)
+// Nishant Raghav, Roll No. 2501730030
+// out = a if sel == 0, b if sel == 1
+
+CHIP Mux {
+    IN a, b, sel;
+    OUT out;
+
+    PARTS:
+    Not(in=sel, out=notSel);
+    And(a=a, b=notSel, out=pickA);
+    And(a=b, b=sel, out=pickB);
+    Or(a=pickA, b=pickB, out=out);
+}

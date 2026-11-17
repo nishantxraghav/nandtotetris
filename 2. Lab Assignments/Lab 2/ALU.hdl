@@ -1,0 +1,35 @@
+// ALU.hdl - Nand to Tetris I (ETCCNT301), Lab 2 (Project 2)
+// Nishant Raghav, Roll No. 2501730030
+// Hack ALU: zx nx zy ny f no select 18 functions of x and y; zr = (out == 0), ng = (out < 0)
+
+CHIP ALU {
+    IN x[16], y[16],
+       zx, nx, zy, ny, f, no;
+    OUT out[16], zr, ng;
+
+    PARTS:
+    // x pre-processing: zero it, then optionally negate it
+    Mux16(a=x, b=false, sel=zx, out=x1);
+    Not16(in=x1, out=notX1);
+    Mux16(a=x1, b=notX1, sel=nx, out=x2);
+
+    // y pre-processing
+    Mux16(a=y, b=false, sel=zy, out=y1);
+    Not16(in=y1, out=notY1);
+    Mux16(a=y1, b=notY1, sel=ny, out=y2);
+
+    // f = 1 -> x + y, f = 0 -> x & y
+    Add16(a=x2, b=y2, out=sum);
+    And16(a=x2, b=y2, out=both);
+    Mux16(a=both, b=sum, sel=f, out=fOut);
+
+    // optional output negation; also split the result for the flags
+    Not16(in=fOut, out=notFOut);
+    Mux16(a=fOut, b=notFOut, sel=no, out=out, out[15]=ng, out[0..7]=lowByte, out[8..15]=highByte);
+
+    // zr = 1 only when no bit of out is set
+    Or8Way(in=lowByte, out=anyLow);
+    Or8Way(in=highByte, out=anyHigh);
+    Or(a=anyLow, b=anyHigh, out=anySet);
+    Not(in=anySet, out=zr);
+}

@@ -1,0 +1,12 @@
+// Inc16.hdl - Nand to Tetris I (ETCCNT301), Lab 2 (Project 2)
+// Nishant Raghav, Roll No. 2501730030
+// 16-bit incrementer: out = in + 1
+
+CHIP Inc16 {
+    IN in[16];
+    OUT out[16];
+
+    PARTS:
+    // unconnected bits of b default to false, so b = 0000000000000001
+    Add16(a=in, b[0]=true, out=out);
+}

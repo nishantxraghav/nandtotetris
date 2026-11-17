@@ -1,0 +1,14 @@
+// DMux4Way.hdl - Nand to Tetris I (ETCCNT301), Lab 1 (Project 1)
+// Nishant Raghav, Roll No. 2501730030
+// 4-way DMux: routes in to a/b/c/d by sel = 00/01/10/11
+
+CHIP DMux4Way {
+    IN in, sel[2];
+    OUT a, b, c, d;
+
+    PARTS:
+    // sel[1] picks the pair, sel[0] picks within it
+    DMux(in=in, sel=sel[1], a=ab, b=cd);
+    DMux(in=ab, sel=sel[0], a=a, b=b);
+    DMux(in=cd, sel=sel[0], a=c, b=d);
+}

@@ -1,0 +1,58 @@
+// CPU.hdl - Nand to Tetris I (ETCCNT301) Capstone, Part A
+// Nishant Raghav, Roll No. 2501730030
+//
+// Hack CPU. instruction[15] = 0 -> A-instruction (load the value into A)
+//           instruction[15] = 1 -> C-instruction: 1 1 1 a c1 c2 c3 c4 c5 c6 d1 d2 d3 j1 j2 j3
+//   bit 12 = a (ALU y input: 0 = A, 1 = M)
+//   bits 11..6 = c1..c6 (ALU control: zx nx zy ny f no)
+//   bits 5..3  = d1 d2 d3 (store into A, D, M)
+//   bits 2..0  = j1 j2 j3 (jump if out < 0, = 0, > 0)
+
+CHIP CPU {
+    IN  inM[16],         // M value input  (M = contents of RAM[A])
+        instruction[16], // Instruction for execution
+        reset;           // 1 = restart the program (pc = 0)
+
+    OUT outM[16],        // M value output
+        writeM,          // Write to M?
+        addressM[15],    // Address in data memory (of M)
+        pc[15];          // Address of next instruction
+
+    PARTS:
+    // ---- decode ----
+    Not(in=instruction[15], out=isAinstr);
+    And(a=instruction[15], b=instruction[5], out=destA);
+    And(a=instruction[15], b=instruction[4], out=destD);
+    And(a=instruction[15], b=instruction[3], out=writeM);
+
+    // ---- A register ----
+    // A-instruction loads the instruction itself; a C-instruction with d1 set
+    // loads the ALU output.
+    Mux16(a=instruction, b=aluOut, sel=instruction[15], out=aIn);
+    Or(a=isAinstr, b=destA, out=loadA);
+    ARegister(in=aIn, load=loadA, out=aReg, out[0..14]=addressM);
+
+    // ---- D register ----
+    DRegister(in=aluOut, load=destD, out=dReg);
+
+    // ---- ALU: x = D, y = A or M depending on the a-bit ----
+    Mux16(a=aReg, b=inM, sel=instruction[12], out=aOrM);
+    ALU(x=dReg, y=aOrM,
+        zx=instruction[11], nx=instruction[10],
+        zy=instruction[9],  ny=instruction[8],
+        f=instruction[7],   no=instruction[6],
+        out=aluOut, out=outM, zr=isZero, ng=isNeg);
+
+    // ---- jump logic ----
+    Or(a=isZero, b=isNeg, out=notPos);
+    Not(in=notPos, out=isPos);
+    And(a=instruction[2], b=isNeg,  out=jumpLT);
+    And(a=instruction[1], b=isZero, out=jumpEQ);
+    And(a=instruction[0], b=isPos,  out=jumpGT);
+    Or(a=jumpLT, b=jumpEQ, out=jumpLE);
+    Or(a=jumpLE, b=jumpGT, out=jumpAny);
+    And(a=instruction[15], b=jumpAny, out=doJump);   // A-instructions never jump
+
+    // ---- program counter: reset > jump (load A) > increment ----
+    PC(in=aReg, load=doJump, inc=true, reset=reset, out[0..14]=pc);
+}

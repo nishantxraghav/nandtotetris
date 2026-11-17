@@ -1,0 +1,13 @@
+// Or.hdl - Nand to Tetris I (ETCCNT301), Lab 1 (Project 1)
+// Nishant Raghav, Roll No. 2501730030
+// out = a or b  (De Morgan: not(not a and not b))
+
+CHIP Or {
+    IN a, b;
+    OUT out;
+
+    PARTS:
+    Not(in=a, out=notA);
+    Not(in=b, out=notB);
+    Nand(a=notA, b=notB, out=out);
+}

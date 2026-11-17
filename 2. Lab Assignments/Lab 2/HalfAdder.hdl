@@ -1,0 +1,12 @@
+// HalfAdder.hdl - Nand to Tetris I (ETCCNT301), Lab 2 (Project 2)
+// Nishant Raghav, Roll No. 2501730030
+// sum = LSB of a + b, carry = MSB of a + b
+
+CHIP HalfAdder {
+    IN a, b;
+    OUT sum, carry;
+
+    PARTS:
+    Xor(a=a, b=b, out=sum);
+    And(a=a, b=b, out=carry);
+}
