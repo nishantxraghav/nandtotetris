@@ -85,10 +85,22 @@ check("Computer + Max.hack: max(23456,12345) = 23456", r[2] == 23456)
 _, s = run(CAP / "tests/Rect.hack", 100, {0: 4})
 check("Computer + Rect.hack: 4 rows x 16 px at top-left",
       [s[i * 32] for i in range(5)] == [M16, M16, M16, M16, 0] and sum(map(bool, s)) == 4)
-_, s = run(CAP / "box/Box.hack", 400)
+# Box.hack: run with no key, then hold a key, then release it
+ROM32K.program = [int(l, 2) for l in open(CAP / "box/Box.hack") if l.strip()]
+comp = Composite("Computer")
+s = next(comp.find(hdlsim.BUILTINS["Screen"])).mem
+comp.eval({"reset": 1}); comp.tick()
+def cycles(n):
+    for _ in range(n):
+        comp.eval({"reset": 0}); comp.tick()
+Keyboard.key = 0; cycles(1500)
+check("Computer + Box.hack, no key: screen stays white", not any(s))
+Keyboard.key = 75; cycles(1500)
 words = [i for i, v in enumerate(s) if v]
 exp = [(30 + r) * 32 + w for r in range(20) for w in range(3)]
-check("Computer + Box.hack: 48x20 box at rows 30-49 (60 words, all -1)",
+check("Computer + Box.hack, key held: 48x20 box at rows 30-49 (60 words, all -1)",
       words == exp and all(s[i] == M16 for i in exp))
+Keyboard.key = 0; cycles(1500)
+check("Computer + Box.hack, key released: box cleared", not any(s))
 
 print("\nALL PASSED" if ok else "\nSOME FAILED"); sys.exit(0 if ok else 1)

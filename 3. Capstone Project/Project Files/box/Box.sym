@@ -1,5 +1,7 @@
 SYMBOL                   ADDRESS
-ROW                           10
-addr                          16
-rows                          17
-END                           25
+MAIN                           0
+SETUP                          8
+shade                         16
+addr                          17
+ROW                           18
+rows                          18

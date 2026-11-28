@@ -6,7 +6,7 @@
    result byte-for-byte with the official assembler's output (*.cmp.hack).
 2. Assembles box/Box.asm (with the --symbols extra feature).
 3. Runs the HDL checks (tools/verify_hdl.py) on hdl/CPU, Memory, Computer.
-4. Renders the Hack screen after Box.hack runs on Computer.hdl -> box/Box_screen.png
+4. Renders the Hack screen while a key is held (Box.hack on Computer.hdl) -> box/Box_screen.png
 """
 import subprocess, sys
 from pathlib import Path
@@ -44,8 +44,10 @@ ROM32K.program = [int(l, 2) for l in open(ROOT / "box/Box.hack") if l.strip()]
 comp = Composite("Computer")
 screen = next(comp.find(hdlsim.BUILTINS["Screen"]))
 comp.eval({"reset": 1}); comp.tick()
-for _ in range(400):
+hdlsim.Keyboard.key = 75          # hold a key so the box is drawn
+for _ in range(1500):
     comp.eval({"reset": 0}); comp.tick()
+hdlsim.Keyboard.key = 0
 img = Image.new("L", (512, 256), 255)
 px = img.load()
 for row in range(256):
@@ -56,7 +58,7 @@ for row in range(256):
                 px[w * 16 + b, row] = 0
 img = img.resize((1024, 512), Image.NEAREST)
 img.save(ROOT / "box/Box_screen.png")
-print("\nrendered box/Box_screen.png (Hack screen after Box.hack ran on Computer.hdl)")
+print("\nrendered box/Box_screen.png (Hack screen while a key is held, Box.hack on Computer.hdl)")
 
 print("\nALL CHECKS PASSED" if ok else "\nSOME CHECKS FAILED")
 sys.exit(0 if ok else 1)
